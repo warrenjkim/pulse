@@ -126,13 +126,26 @@ cc_library(
     ],
 )
 
+cc_test(
+    name = "result_test",
+    srcs = ["result_test.cc"],
+    deps = [
+        ":error",
+        ":result",
+        "@googletest//:gtest",
+        "@googletest//:gtest_main",
+    ],
+)
+
 cc_library(
     name = "result_or_die",
     hdrs = ["result_or_die.h"],
     visibility = ["//visibility:public"],
     deps = [
+        ":error",
         ":log",
         ":result",
+        ":stringify",
     ],
 )
 

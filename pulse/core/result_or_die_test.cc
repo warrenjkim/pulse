@@ -28,7 +28,8 @@ TEST(UnwrapOrDieTest, ReturnsMovableValue) {
 TEST(UnwrapOrDieDeathTest, AbortsOnError) {
   Result<int> err =
       pulse::Error{.code = pulse::Error::Code::kInternal, .message = "boom"};
-  EXPECT_DEATH((void)UnwrapOrDie(std::move(err)), "UnwrapOrDie: boom");
+  EXPECT_DEATH((void)UnwrapOrDie(std::move(err)),
+               "UnwrapOrDie: INTERNAL: boom");
 }
 
 TEST(DieIfErrorTest, NoOpOnSuccess) {
@@ -39,7 +40,7 @@ TEST(DieIfErrorTest, NoOpOnSuccess) {
 TEST(DieIfErrorDeathTest, AbortsOnError) {
   Result<void> err =
       pulse::Error{.code = pulse::Error::Code::kInternal, .message = "boom"};
-  EXPECT_DEATH(DieIfError(std::move(err)), "DieIfError: boom");
+  EXPECT_DEATH(DieIfError(std::move(err)), "DieIfError: INTERNAL: boom");
 }
 
 }  // namespace
