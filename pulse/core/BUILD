@@ -29,8 +29,21 @@ cc_test(
 
 cc_library(
     name = "log",
+    srcs = ["log.cc"],
     hdrs = ["log.h"],
     visibility = ["//visibility:public"],
+    deps = [":stringify"],
+)
+
+cc_test(
+    name = "log_test",
+    srcs = ["log_test.cc"],
+    deps = [
+        ":log",
+        ":stringify",
+        "@googletest//:gtest",
+        "@googletest//:gtest_main",
+    ],
 )
 
 cc_library(
