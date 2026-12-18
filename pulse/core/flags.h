@@ -10,7 +10,6 @@
 
 #include "pulse/core/error.h"
 #include "pulse/core/result.h"
-#include "pulse/strings/cat.h"
 
 namespace pulse {
 
@@ -84,7 +83,7 @@ struct FlagParser<T> {
         ec != std::errc{} || ptr != end) {
       return Error{
           .code = Error::Code::kInvalidArgument,
-          .message = strings::Cat("invalid numeric value: ", raw),
+          .message = "invalid numeric value: " + std::string(raw),
       };
     }
 
@@ -105,7 +104,7 @@ struct FlagParser<bool> {
 
     return Error{
         .code = Error::Code::kInvalidArgument,
-        .message = strings::Cat("invalid bool value: ", raw),
+        .message = "invalid bool value: " + std::string(raw),
     };
   }
 };
@@ -133,7 +132,7 @@ Result<T> Flags::Get(std::string_view name, T default_value) const {
   if (!parsed.ok()) {
     return Error{
         .code = parsed.error().code,
-        .message = strings::Cat("flag ", name, ": ", parsed.error().message),
+        .message = "flag " + std::string(name) + ": " + parsed.error().message,
     };
   }
 

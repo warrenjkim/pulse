@@ -11,10 +11,6 @@ cc_library(
     name = "stringify",
     hdrs = ["stringify.h"],
     visibility = ["//visibility:public"],
-    deps = [
-        ":pretty_function",
-        "//pulse/reflect:mirror",
-    ],
 )
 
 cc_test(
@@ -53,7 +49,6 @@ cc_library(
     deps = [
         ":enum_macros",
         ":stringify",
-        "//pulse/strings:cat",
     ],
 )
 
@@ -76,7 +71,6 @@ cc_library(
     deps = [
         ":error",
         ":result",
-        "//pulse/strings:cat",
     ],
 )
 
@@ -122,7 +116,6 @@ cc_library(
     deps = [
         ":error",
         ":stringify",
-        "//pulse/strings:cat",
     ],
 )
 

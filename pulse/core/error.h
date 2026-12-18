@@ -4,7 +4,6 @@
 
 #include "pulse/core/enum_macros.h"
 #include "pulse/core/stringify.h"
-#include "pulse/strings/cat.h"
 
 namespace pulse {
 
@@ -32,7 +31,7 @@ PULSE_ENUM_TO_STRING(pulse::Error::Code, PULSE_ERROR_CODE_TABLE);
 template <>
 struct pulse::Stringify<pulse::Error> {
   static std::string ToString(const pulse::Error& error) {
-    return strings::Cat("Error{.code=", error.code, ",.message=", error.message,
-                        "}");
+    return "Error{.code=" + pulse::ToString(error.code) +
+           ",.message=" + error.message + "}";
   }
 };

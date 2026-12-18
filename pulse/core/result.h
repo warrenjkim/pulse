@@ -11,7 +11,6 @@
 
 #include "pulse/core/error.h"
 #include "pulse/core/stringify.h"
-#include "pulse/strings/cat.h"
 
 namespace pulse::internal {
 
@@ -192,13 +191,14 @@ class [[nodiscard]] Result<void> {
 }  // namespace pulse
 
 template <typename T>
+  requires pulse::Stringifiable<std::remove_cvref_t<T>>
 struct pulse::Stringify<pulse::Result<T>> {
   static std::string ToString(const pulse::Result<T>& result) {
     if (result.ok()) {
-      return strings::Cat("Result{.value=", *result, "}");
+      return "Result{.value=" + pulse::ToString(*result) + "}";
     }
 
-    return strings::Cat("Result{.error=", result.error(), "}");
+    return "Result{.error=" + pulse::ToString(result.error()) + "}";
   }
 };
 
@@ -209,6 +209,6 @@ struct pulse::Stringify<pulse::Result<void>> {
       return "Result{.value=Ok{}}";
     }
 
-    return strings::Cat("Result{.error=", result.error(), "}");
+    return "Result{.error=" + pulse::ToString(result.error()) + "}";
   }
 };

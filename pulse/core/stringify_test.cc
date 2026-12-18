@@ -49,6 +49,7 @@ TEST(StringifiableTest, HoldsForSpecializedTypes) {
   static_assert(Stringifiable<bool>);
   static_assert(Stringifiable<char>);
   static_assert(Stringifiable<std::string>);
+  static_assert(Stringifiable<std::string_view>);
   static_assert(Stringifiable<char*>);
   static_assert(Stringifiable<const char*>);
   static_assert(Stringifiable<void*>);
@@ -57,6 +58,7 @@ TEST(StringifiableTest, HoldsForSpecializedTypes) {
 
 TEST(StringifiableTest, FailsForUnspecializedTypes) {
   static_assert(!Stringifiable<Opaque>);
+  static_assert(!Stringifiable<std::optional<int>>);
 }
 
 TEST(StringifiableTest, HoldsForStringLiterals) {
@@ -139,6 +141,23 @@ TEST(StringifyTest, StringWithEmbeddedNullKeepsBothHalves) {
   EXPECT_THAT(ToString(std::string("a\0b", 3)), Eq(std::string("\"a\0b\"", 5)));
 }
 
+TEST(StringifyTest, StringViewIsQuoted) {
+  EXPECT_THAT(ToString(std::string_view("hi")), Eq("\"hi\""));
+}
+
+TEST(StringifyTest, EmptyStringViewIsQuoted) {
+  EXPECT_THAT(ToString(std::string_view()), Eq("\"\""));
+}
+
+TEST(StringifyTest, StringViewEscapesQuotesAndBackslashes) {
+  EXPECT_THAT(ToString(std::string_view(R"(a"b\c)")), Eq(R"("a\"b\\c")"));
+}
+
+TEST(StringifyTest, StringViewWithEmbeddedNullKeepsBothHalves) {
+  EXPECT_THAT(ToString(std::string_view("a\0b", 3)),
+              Eq(std::string("\"a\0b\"", 5)));
+}
+
 TEST(StringifyTest, StringLiteralIsQuotedLikeAString) {
   EXPECT_THAT(ToString("hi"), Eq("\"hi\""));
 }
@@ -162,17 +181,6 @@ TEST(StringifyTest, CharPointerEscapesLikeAString) {
 TEST(StringifyTest, NullCharPointerPrintsNullptr) {
   EXPECT_THAT(ToString(static_cast<const char*>(nullptr)), Eq("nullptr"));
   EXPECT_THAT(ToString(static_cast<char*>(nullptr)), Eq("nullptr"));
-}
-
-TEST(StringifyTest, EngagedOptionalPrintsValue) {
-  EXPECT_THAT(ToString(std::optional<int>(42)), Eq("std::optional<int>{42}"));
-  EXPECT_THAT(ToString(std::optional<std::string>("hi")),
-              Eq("std::optional<std::string>{\"hi\"}"));
-}
-
-TEST(StringifyTest, EmptyOptionalPrintsNullopt) {
-  EXPECT_THAT(ToString(std::optional<int>()),
-              Eq("std::optional<int>{nullopt}"));
 }
 
 TEST(StringifyTest, ConstVoidPointerPrintsHexAddress) {
@@ -223,6 +231,7 @@ TEST(DebugStringTest, FallsBackForBuiltInSpecializations) {
   static_assert(!DebugStringifiable<int>);
   EXPECT_THAT(DebugString(42), Eq("42"));
   EXPECT_THAT(DebugString(std::string("hi")), Eq("\"hi\""));
+  EXPECT_THAT(DebugString(std::string_view("hi")), Eq("\"hi\""));
   EXPECT_THAT(DebugString(true), Eq("true"));
 }
 

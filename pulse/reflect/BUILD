@@ -38,14 +38,3 @@ cc_library(
     hdrs = ["testdata/types.h"],
     deps = [":mirror"],
 )
-
-cc_test(
-    name = "stringify_test",
-    srcs = ["stringify_test.cc"],
-    deps = [
-        ":test_types",
-        "//pulse/core:stringify",
-        "@googletest//:gtest",
-        "@googletest//:gtest_main",
-    ],
-)

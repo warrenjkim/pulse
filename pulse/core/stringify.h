@@ -2,13 +2,9 @@
 
 #include <concepts>
 #include <cstdint>
-#include <optional>
 #include <string>
 #include <string_view>
 #include <type_traits>
-
-#include "pulse/core/pretty_function.h"
-#include "pulse/reflect/mirror.h"
 
 namespace pulse {
 
@@ -94,8 +90,8 @@ struct Stringify<T> {
 };
 
 template <>
-struct Stringify<std::string> {
-  static std::string ToString(const std::string& value) {
+struct Stringify<std::string_view> {
+  static std::string ToString(std::string_view value) {
     std::string out = "\"";
     for (char c : value) {
       if (c == '"' || c == '\\') {
@@ -110,6 +106,13 @@ struct Stringify<std::string> {
 };
 
 template <>
+struct Stringify<std::string> {
+  static std::string ToString(const std::string& value) {
+    return Stringify<std::string_view>::ToString(value);
+  }
+};
+
+template <>
 struct Stringify<bool> {
   static std::string ToString(bool value) { return value ? "true" : "false"; }
 };
@@ -117,7 +120,7 @@ struct Stringify<bool> {
 template <>
 struct Stringify<char> {
   static std::string ToString(char value) {
-    return Stringify<std::string>::ToString(std::string(1, value));
+    return Stringify<std::string_view>::ToString(std::string_view(&value, 1));
   }
 };
 
@@ -125,7 +128,7 @@ template <internal::CString T>
 struct Stringify<T> {
   static std::string ToString(const char* value) {
     return value == nullptr ? "nullptr"
-                            : Stringify<std::string>::ToString(value);
+                            : Stringify<std::string_view>::ToString(value);
   }
 };
 
@@ -133,73 +136,6 @@ template <internal::VoidPointer T>
 struct Stringify<T> {
   static std::string ToString(const void* value) {
     return internal::HexAddress(value);
-  }
-};
-
-template <Stringifiable T>
-struct Stringify<std::optional<T>> {
-  static std::string ToString(const std::optional<T>& value) {
-    std::string out = "std::optional<";
-    out += TypeName<T>();
-    out += ">{";
-    out += value.has_value() ? Stringify<T>::ToString(*value) : "nullopt";
-    out += "}";
-
-    return out;
-  }
-};
-
-namespace internal {
-
-template <typename M>
-inline constexpr bool kFieldsStringifiable = false;
-
-template <typename T, typename... D>
-inline constexpr bool kFieldsStringifiable<reflect::Mirror<T, D...>> =
-    (Stringifiable<std::remove_cvref_t<typename D::Type>> && ...);
-
-// A class with member `begin()` and `end()`, like a container.
-template <typename T>
-concept MemberRange = requires(const T& value) {
-  value.begin();
-  value.end();
-};
-
-// A reflected class whose fields are all stringifiable.
-//
-// NOTE: Member ranges are excluded so a reflected class that is also a range
-// keeps rendering as a container instead of matching two specializations.
-template <typename T>
-concept ReflectedStringifiable = reflect::Reflected<T> && !MemberRange<T> &&
-                                 kFieldsStringifiable<reflect::Describe<T>>;
-
-}  // namespace internal
-
-// Renders a class marked `pulse_reflect` with its field names:
-//
-//   ns::A{.i=2,.j=true}
-template <internal::ReflectedStringifiable T>
-struct Stringify<T> {
-  static std::string ToString(const T& value) {
-    std::string out(TypeName<T>());
-    out += "{";
-
-    bool first = true;
-    reflect::ForEachField(
-        value, [&first, &out](std::string_view name, const auto& field) {
-          if (!first) {
-            out += ",";
-          }
-
-          first = false;
-          out += ".";
-          out += name;
-          out += "=";
-          out += pulse::ToString(field);
-        });
-    out += "}";
-
-    return out;
   }
 };
 
