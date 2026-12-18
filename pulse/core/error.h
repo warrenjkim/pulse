@@ -8,8 +8,7 @@
 
 namespace pulse {
 
-#define ERROR_CODE_TABLE(X)                     \
-  X(kOk, "OK")                                  \
+#define PULSE_ERROR_CODE_TABLE(X)               \
   X(kInvalidArgument, "INVALID_ARGUMENT")       \
   X(kNotFound, "NOT_FOUND")                     \
   X(kAlreadyExists, "ALREADY_EXISTS")           \
@@ -18,7 +17,7 @@ namespace pulse {
   X(kInternal, "INTERNAL")
 
 struct Error {
-  PULSE_ENUM(Code, ERROR_CODE_TABLE);
+  PULSE_ENUM(Code, PULSE_ERROR_CODE_TABLE);
 
   Code code;
   std::string message;
@@ -28,7 +27,7 @@ struct Error {
 
 }  // namespace pulse
 
-PULSE_ENUM_TO_STRING(pulse::Error::Code, ERROR_CODE_TABLE);
+PULSE_ENUM_TO_STRING(pulse::Error::Code, PULSE_ERROR_CODE_TABLE);
 
 template <>
 struct pulse::Stringify<pulse::Error> {

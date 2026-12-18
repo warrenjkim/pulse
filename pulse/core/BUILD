@@ -44,6 +44,17 @@ cc_library(
     ],
 )
 
+cc_test(
+    name = "error_test",
+    srcs = ["error_test.cc"],
+    deps = [
+        ":error",
+        ":stringify",
+        "@googletest//:gtest",
+        "@googletest//:gtest_main",
+    ],
+)
+
 cc_library(
     name = "flags",
     srcs = ["flags.cc"],
