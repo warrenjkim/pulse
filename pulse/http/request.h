@@ -27,8 +27,18 @@ struct Request {
 template <>
 struct pulse::Stringify<pulse::http::Request> {
   static std::string ToString(const pulse::http::Request& req) {
-    return strings::Cat("Request{.method=", req.method, ",.url=", req.url,
-                        ",.path=", req.path, ",.query=", req.query,
-                        ",.headers=", req.headers, ",.body=", req.body, "}");
+    std::string out =
+        strings::Cat("Request{.method=", req.method, ",.url=", req.url,
+                     ",.path=", req.path, ",.query=", req.query, ",.headers={");
+    for (const auto& [key, value] : req.headers) {
+      strings::Append(&out, "{", key, ",", value, "},");
+    }
+
+    if (!req.headers.empty()) {
+      out.pop_back();
+    }
+
+    strings::Append(&out, "},.body=", req.body, "}");
+    return out;
   }
 };

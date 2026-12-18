@@ -1,27 +1,6 @@
 load("//bazel:cc.bzl", "cc_library")
 
 cc_library(
-    name = "core",
-    visibility = ["//visibility:public"],
-    deps = [
-        ":enum_macros",
-        ":error",
-        ":flags",
-        ":pretty_function",
-        ":result",
-        ":result_or_die",
-        ":stringify",
-    ],
-)
-
-cc_library(
-    name = "demangle",
-    hdrs = ["demangle.h"],
-    visibility = ["//visibility:public"],
-    deps = [":pretty_function"],
-)
-
-cc_library(
     name = "enum_macros",
     hdrs = ["enum_macros.h"],
     visibility = ["//visibility:public"],
@@ -30,10 +9,7 @@ cc_library(
 
 cc_library(
     name = "stringify",
-    hdrs = [
-        "container_stringify.h",
-        "stringify.h",
-    ],
+    hdrs = ["stringify.h"],
     visibility = ["//visibility:public"],
     deps = [
         ":pretty_function",
@@ -43,12 +19,8 @@ cc_library(
 
 cc_test(
     name = "stringify_test",
-    srcs = [
-        "container_stringify_test.cc",
-        "stringify_test.cc",
-    ],
+    srcs = ["stringify_test.cc"],
     deps = [
-        ":pretty_function",
         ":stringify",
         "@googletest//:gtest",
         "@googletest//:gtest_main",

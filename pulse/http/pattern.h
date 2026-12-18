@@ -1,7 +1,6 @@
 #pragma once
 
 #include <cstddef>
-#include <optional>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -65,7 +64,16 @@ struct pulse::Stringify<pulse::http::Pattern::Segment> {
 template <>
 struct pulse::Stringify<pulse::http::Pattern> {
   static std::string ToString(const pulse::http::Pattern& pattern) {
-    return strings::Cat("Pattern{.pattern_=", pattern.pattern_,
-                        ",.captures_=", pattern.captures_, "}");
+    std::string out = "Pattern{.pattern_={";
+    for (const pulse::http::Pattern::Segment& segment : pattern.pattern_) {
+      strings::Append(&out, segment, ",");
+    }
+
+    if (!pattern.pattern_.empty()) {
+      out.pop_back();
+    }
+
+    strings::Append(&out, "},.captures_=", pattern.captures_, "}");
+    return out;
   }
 };
